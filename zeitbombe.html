@@ -2,86 +2,140 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎉 Zeitbombe 🎉</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>⏱️ ZEITBOMBE</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
-    background: #1a1a2e;
-    min-height: 100vh;
+    font-family: 'Courier New', Courier, monospace;
+    background: #050000;
+    color: #ff2222;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: white;
-    overflow: hidden;
-    user-select: none;
   }
-  h1 { font-size: 2rem; margin-bottom: 1.5rem; text-shadow: 3px 3px 0 #e94560; }
+  /* CRT-Scanlines */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 4px
+    );
+    pointer-events: none;
+    z-index: 50;
+  }
+  .led {
+    color: #ff1e1e;
+    text-shadow:
+      0 0 6px #ff0000,
+      0 0 18px #ff0000,
+      0 0 42px #cc0000,
+      0 0 80px #990000;
+  }
+  h1 {
+    font-size: clamp(1.2rem, 5vw, 2.2rem);
+    letter-spacing: 0.5em;
+    margin-bottom: 2rem;
+    animation: flicker 4s infinite;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    92% { opacity: 1; }
+    93% { opacity: 0.4; }
+    94% { opacity: 1; }
+    97% { opacity: 0.6; }
+    98% { opacity: 1; }
+  }
 
   #setup { text-align: center; }
-  #setup label { font-size: 1.3rem; display: block; margin-bottom: 0.5rem; }
+  #setup label { display: block; font-size: 1.2rem; letter-spacing: 0.2em; margin-bottom: 1rem; }
   #timeInput {
-    font-size: 2rem;
-    text-align: center;
-    width: 140px;
-    padding: 0.4rem;
-    border-radius: 12px;
-    border: 4px solid #e94560;
-    background: #16213e;
-    color: white;
     font-family: inherit;
+    font-size: 3rem;
+    text-align: center;
+    width: 180px;
+    padding: 0.3rem;
+    border: 3px solid #ff1e1e;
+    border-radius: 4px;
+    background: #0d0000;
+    color: #ff1e1e;
+    text-shadow: 0 0 10px #ff0000;
+    box-shadow: inset 0 0 20px rgba(255,0,0,0.4), 0 0 15px rgba(255,0,0,0.5);
+    outline: none;
   }
-  #setup .unit { font-size: 1.2rem; margin-left: 0.4rem; color: #aaa; }
+  #setup .unit { font-size: 1rem; color: #a33; margin-left: 0.5rem; letter-spacing: 0.2em; }
 
   .btn {
     font-family: inherit;
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: bold;
-    padding: 0.7rem 2rem;
-    margin: 0.5rem;
-    border: none;
-    border-radius: 50px;
+    letter-spacing: 0.15em;
+    padding: 0.8rem 2.2rem;
+    margin: 0.6rem;
+    border: 3px solid #ff1e1e;
+    border-radius: 4px;
+    background: #0d0000;
+    color: #ff1e1e;
+    text-shadow: 0 0 8px #ff0000;
+    box-shadow: 0 0 12px rgba(255,0,0,0.6), inset 0 0 12px rgba(255,0,0,0.3);
     cursor: pointer;
-    color: white;
-    transition: transform 0.1s;
   }
-  .btn:active { transform: scale(0.93); }
-  #startBtn { background: #2ecc71; }
-  #stopBtn  { background: #e94560; }
-  #resetBtn { background: #f39c12; }
+  .btn:active { background: #ff1e1e; color: #0d0000; text-shadow: none; }
 
-  #timerView { display: none; text-align: center; }
+  #timerView {
+    display: none;
+    text-align: center;
+    width: 100%;
+    height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
   #countdown {
-    font-size: 9rem;
+    font-size: clamp(5rem, 32vw, 22rem);
     font-weight: bold;
-    color: #ff2e2e;
-    text-shadow: 0 0 30px #ff2e2e, 4px 4px 0 #7a0000;
-    font-variant-numeric: tabular-nums;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
   }
-  #countdown.danger { animation: pulse 0.5s infinite alternate; }
-  @keyframes pulse {
-    from { transform: scale(1);    text-shadow: 0 0 20px #ff2e2e, 4px 4px 0 #7a0000; }
-    to   { transform: scale(1.12); text-shadow: 0 0 50px #ff6b6b, 6px 6px 0 #7a0000; }
+  #countdown.danger { animation: ledPulse 0.5s infinite alternate; }
+  @keyframes ledPulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.06); }
   }
-  #status { font-size: 1.4rem; margin: 1rem 0; color: #ccc; min-height: 1.8rem; }
+  #status {
+    margin-top: 1.5rem;
+    font-size: clamp(0.9rem, 3.5vw, 1.4rem);
+    letter-spacing: 0.3em;
+    color: #ff5555;
+    text-shadow: 0 0 8px #ff0000;
+    min-height: 1.6rem;
+  }
+  #timerView .controls { margin-top: 2rem; }
 
   #explosion {
     display: none;
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: radial-gradient(circle, #fff3b0 0%, #ffb700 35%, #ff5e00 70%, #b00000 100%);
+    background: radial-gradient(circle, #fff3b0 0%, #ffb700 35%, #ff5e00 70%, #7a0000 100%);
     align-items: center;
     justify-content: center;
     z-index: 10;
   }
   #boom {
     font-size: 8rem;
-    font-size: clamp(4rem, 18vw, 10rem);
+    font-size: clamp(4rem, 20vw, 12rem);
     font-weight: bold;
     color: #fff;
+    letter-spacing: 0.1em;
     text-shadow: 6px 6px 0 #b00000, -3px -3px 0 #ffe600;
     transform: rotate(-8deg);
     animation: boomIn 0.4s cubic-bezier(0.2, 2.5, 0.4, 1);
@@ -99,83 +153,120 @@
     from { transform: translate(0, 0) scale(0.5); opacity: 1; }
     to   { transform: translate(var(--dx), var(--dy)) scale(1.6) rotate(180deg); opacity: 0; }
   }
-  #againBtn { position: fixed; bottom: 2rem; z-index: 11; background: #2ecc71; display: none; }
+  #againBtn { position: fixed; bottom: 2rem; z-index: 11; }
 </style>
 </head>
 <body>
 
-<h1>⏱️ Zeitbombe 💣</h1>
+<h1 class="led">⏱ ZEITBOMBE</h1>
 
 <div id="setup">
-  <label for="timeInput">Zeit eingeben:</label>
+  <label class="led" for="timeInput">ZEIT&nbsp;EINGEBEN</label>
   <input id="timeInput" type="number" min="1" max="600" value="60">
-  <span class="unit">Sekunden</span><br>
-  <button class="btn" id="startBtn">▶ Start</button>
+  <span class="unit">SEK</span><br>
+  <button class="btn" id="startBtn">▶ START</button>
 </div>
 
 <div id="timerView">
-  <div id="countdown">60</div>
-  <div id="status">Tick tack... ⏳</div>
-  <button class="btn" id="stopBtn">⏸ Stopp</button>
-  <button class="btn" id="resetBtn">↺ Neu</button>
+  <div id="countdown" class="led">60</div>
+  <div id="status"></div>
+  <div class="controls">
+    <button class="btn" id="stopBtn">⏸ STOPP</button>
+    <button class="btn" id="resetBtn">↺ NEU</button>
+  </div>
 </div>
 
 <div id="explosion"><span id="boom">💥 BOOM! 💥</span></div>
-<button class="btn" id="againBtn">🔁 Nochmal</button>
+<button class="btn" id="againBtn">🔁 NOCHMAL</button>
 
 <script>
   window.onerror = function(msg) {
     var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:8px;font:14px sans-serif;z-index:99';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:8px;font:14px monospace;z-index:99';
     d.textContent = 'Fehler: ' + msg;
     document.body.appendChild(d);
   };
-  const setup = document.getElementById('setup');
-  const timerView = document.getElementById('timerView');
-  const countdown = document.getElementById('countdown');
-  const status = document.getElementById('status');
-  const explosion = document.getElementById('explosion');
-  const againBtn = document.getElementById('againBtn');
-  const timeInput = document.getElementById('timeInput');
 
-  let total = 0, remaining = 0, interval = null;
+  var setup = document.getElementById('setup');
+  var timerView = document.getElementById('timerView');
+  var countdown = document.getElementById('countdown');
+  var status = document.getElementById('status');
+  var explosion = document.getElementById('explosion');
+  var againBtn = document.getElementById('againBtn');
+  var timeInput = document.getElementById('timeInput');
 
-  const phrases = ['Tick tack... ⏳', 'Nicht mehr lange! 😅', 'Gleich kritisch! 😱', 'LETZTE SEKUNDEN! 🚨'];
+  var total = 0, remaining = 0, interval = null;
+  var audioCtx = null;
+
+  var phrases = ['TICK TACK...', 'NICHT MEHR LANGE!', 'KRITISCH!', 'LETZTE SEKUNDEN!'];
+
+  function beep(freq) {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var t = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.08);
+    } catch (e) {}
+  }
+
+  function fmt(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' + m : m) + ':' + (sec < 10 ? '0' + sec : sec);
+  }
 
   function render() {
-    countdown.textContent = remaining;
+    countdown.textContent = fmt(remaining);
     countdown.classList.toggle('danger', remaining <= 10 && remaining > 0);
     if (remaining <= 10 && remaining > 0) {
       status.textContent = phrases[Math.min(3, Math.floor((10 - remaining) / 3))];
     }
   }
 
+  function tick() {
+    remaining--;
+    if (remaining <= 0) {
+      remaining = 0;
+      clearInterval(interval);
+      interval = null;
+      render();
+      boom();
+    } else {
+      beep(remaining <= 10 ? 1320 : 880);
+      render();
+    }
+  }
+
   function start() {
-    total = Math.max(1, parseInt(timeInput.value) || 60);
+    total = Math.max(1, parseInt(timeInput.value, 10) || 60);
     remaining = total;
     setup.style.display = 'none';
     explosion.style.display = 'none';
     againBtn.style.display = 'none';
-    timerView.style.display = 'block';
+    timerView.style.display = 'flex';
     status.textContent = phrases[0];
     render();
-    interval = setInterval(() => {
-      remaining--;
-      if (remaining <= 0) {
-        remaining = 0;
-        clearInterval(interval);
-        render();
-        boom();
-      } else {
-        render();
-      }
-    }, 1000);
+    beep(880);
+    interval = setInterval(tick, 1000);
   }
 
   function stopTimer() {
     clearInterval(interval);
     interval = null;
-    status.textContent = '⏸ Pausiert bei ' + remaining + 's';
+    status.textContent = 'PAUSE BEI ' + fmt(remaining);
   }
 
   function reset() {
@@ -188,37 +279,32 @@
   }
 
   function boom() {
+    beep(220);
+    setTimeout(function(){ beep(180); }, 150);
     timerView.style.display = 'none';
     explosion.style.display = 'flex';
     againBtn.style.display = 'inline-block';
-    const emojis = ['💥', '⭐', '✨', '🎉', '💫'];
-    for (let i = 0; i < 24; i++) {
-      const s = document.createElement('span');
+    var emojis = ['💥', '⭐', '✨', '🎉', '💫'];
+    for (var i = 0; i < 24; i++) {
+      var s = document.createElement('span');
       s.className = 'star';
       s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-      const angle = (Math.PI * 2 * i) / 24;
-      const dist = 200 + Math.random() * 250;
+      var angle = (Math.PI * 2 * i) / 24;
+      var dist = 200 + Math.random() * 250;
       s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
       s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
       s.style.left = '50%';
       s.style.top = '50%';
       explosion.appendChild(s);
-      setTimeout(() => s.remove(), 1100);
+      setTimeout(function(el){ return function(){ el.remove(); }; }(s), 1100);
     }
   }
 
   document.getElementById('startBtn').addEventListener('click', start);
   document.getElementById('stopBtn').addEventListener('click', function() {
     if (interval) { stopTimer(); this.blur(); }
-    else if (remaining > 0) { startResume(); }
+    else if (remaining > 0) { interval = setInterval(tick, 1000); }
   });
-  function startResume() {
-    interval = setInterval(() => {
-      remaining--;
-      if (remaining <= 0) { remaining = 0; clearInterval(interval); render(); boom(); }
-      else render();
-    }, 1000);
-  }
   document.getElementById('resetBtn').addEventListener('click', reset);
   againBtn.addEventListener('click', reset);
 </script>
