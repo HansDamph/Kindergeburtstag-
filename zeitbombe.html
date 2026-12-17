@@ -71,13 +71,14 @@
   #explosion {
     display: none;
     position: fixed;
-    inset: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     background: radial-gradient(circle, #fff3b0 0%, #ffb700 35%, #ff5e00 70%, #b00000 100%);
     align-items: center;
     justify-content: center;
     z-index: 10;
   }
   #boom {
+    font-size: 8rem;
     font-size: clamp(4rem, 18vw, 10rem);
     font-weight: bold;
     color: #fff;
@@ -123,6 +124,12 @@
 <button class="btn" id="againBtn">🔁 Nochmal</button>
 
 <script>
+  window.onerror = function(msg) {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:8px;font:14px sans-serif;z-index:99';
+    d.textContent = 'Fehler: ' + msg;
+    document.body.appendChild(d);
+  };
   const setup = document.getElementById('setup');
   const timerView = document.getElementById('timerView');
   const countdown = document.getElementById('countdown');
@@ -201,8 +208,8 @@
   }
 
   document.getElementById('startBtn').addEventListener('click', start);
-  document.getElementById('stopBtn').addEventListener('click', () => {
-    if (interval) { stopTimer(); this?.blur?.(); }
+  document.getElementById('stopBtn').addEventListener('click', function() {
+    if (interval) { stopTimer(); this.blur(); }
     else if (remaining > 0) { startResume(); }
   });
   function startResume() {
