@@ -180,12 +180,19 @@
 <button class="btn" id="againBtn">🔁 NOCHMAL</button>
 
 <script>
-  window.onerror = function(msg) {
+  window.onerror = function(msg, src, line, col, err) {
     var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:8px;font:14px monospace;z-index:99';
-    d.textContent = 'Fehler: ' + msg;
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:8px;font:12px monospace;z-index:99;white-space:pre-wrap';
+    d.textContent = 'Fehler: ' + (err && err.name ? err.name + ': ' : '') + msg + ' (Zeile ' + line + ')';
     document.body.appendChild(d);
   };
+  window.addEventListener('unhandledrejection', function(ev) {
+    var r = ev.reason;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#a60;color:#fff;padding:8px;font:12px monospace;z-index:99;white-space:pre-wrap';
+    d.textContent = 'Promise-Fehler: ' + (r && r.name ? r.name + ': ' : '') + (r && r.message ? r.message : r);
+    document.body.appendChild(d);
+  });
 
   var setup = document.getElementById('setup');
   var timerView = document.getElementById('timerView');
@@ -237,30 +244,39 @@
   }
 
   function tick() {
-    remaining--;
-    if (remaining <= 0) {
-      remaining = 0;
-      clearInterval(interval);
-      interval = null;
-      render();
-      boom();
-    } else {
-      beep(remaining <= 10 ? 1320 : 880);
-      render();
+    try {
+      remaining--;
+      if (remaining <= 0) {
+        remaining = 0;
+        clearInterval(interval);
+        interval = null;
+        render();
+        boom();
+      } else {
+        beep(remaining <= 10 ? 1320 : 880);
+        render();
+      }
+    } catch (e) {
+      status.textContent = 'TICK-FEHLER: ' + (e.name + ': ' + e.message);
     }
   }
 
   function start() {
-    total = Math.max(1, parseInt(timeInput.value, 10) || 60);
-    remaining = total;
-    setup.style.display = 'none';
-    explosion.style.display = 'none';
-    againBtn.style.display = 'none';
-    timerView.style.display = 'flex';
-    status.textContent = phrases[0];
-    render();
-    beep(880);
-    interval = setInterval(tick, 1000);
+    try {
+      total = Math.max(1, parseInt(timeInput.value, 10) || 60);
+      remaining = total;
+      setup.style.display = 'none';
+      explosion.style.display = 'none';
+      againBtn.style.display = 'none';
+      timerView.style.display = 'flex';
+      status.textContent = phrases[0];
+      render();
+      beep(880);
+      interval = setInterval(tick, 1000);
+    } catch (e) {
+      status.textContent = 'START-FEHLER: ' + (e.name + ': ' + e.message);
+      setup.style.display = 'block';
+    }
   }
 
   function stopTimer() {
