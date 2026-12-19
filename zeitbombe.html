@@ -236,10 +236,14 @@
 
   function render() {
     countdown.textContent = fmt(remaining);
-    countdown.classList.toggle('danger', remaining <= 10 && remaining > 0);
-    if (remaining <= 10 && remaining > 0) {
-      status.textContent = phrases[Math.min(3, Math.floor((10 - remaining) / 3))];
+    countdown.classList.toggle('danger', remaining <= 20 && remaining > 0);
+    if (remaining <= 20 && remaining > 0) {
+      status.textContent = remaining <= 10 ? phrases[3] : phrases[2];
     }
+  }
+
+  function beepAt(ms, freq) {
+    setTimeout(function(){ beep(freq); }, ms);
   }
 
   function tick() {
@@ -252,7 +256,13 @@
         render();
         boom();
       } else {
-        beep(remaining <= 10 ? 1320 : 880);
+        if (remaining <= 10) {
+          beep(1568); beepAt(250, 1568); beepAt(500, 1568); beepAt(750, 1568);
+        } else if (remaining <= 20) {
+          beep(1046); beepAt(500, 1046);
+        } else {
+          beep(880);
+        }
         render();
       }
     } catch (e) {
